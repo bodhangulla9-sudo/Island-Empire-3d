@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Island Empire — 3D Survival</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game">
+    <div id="hud">
+      <div class="brand">ISLAND <span>EMPIRE</span></div>
+      <div class="stats">
+        <div class="stat"><small>WOOD</small><b id="wood">0</b></div>
+        <div class="stat"><small>WOOD SCRAP</small><b id="scrap">0</b></div>
+        <div class="stat"><small>STONE</small><b id="stone">0</b></div>
+        <div class="stat"><small>COPPER</small><b id="copper">0</b></div>
+      </div>
+      <div class="island-label" id="islandName">Island 1 · Starter Island</div>
+    </div>
+
+    <div id="leftPanel" class="panel">
+      <h3>YOUR CAMP</h3>
+      <p>House level <b id="houseLevel">1</b></p>
+      <p>Machine level <b id="machineLevel">1</b></p>
+      <button id="convertBtn">Turn 5 wood into 3 scrap</button>
+      <button id="houseBtn">Upgrade house</button>
+      <button id="machineBtn">Upgrade machinery</button>
+      <hr>
+      <h3>BUILD YOUR EMPIRE</h3>
+      <p>Workers <b id="workerCount">0</b> · Factories <b id="factoryCount">0</b></p>
+      <p>Storage capacity <b id="storageCap">100</b></p>
+      <button id="workerBtn">Hire worker</button>
+      <button id="factoryBtn">Build scrap factory</button>
+      <button id="storageBtn">Expand storage</button>
+      <button id="settlementBtn">Upgrade settlement</button>
+      <p class="hint">Workers gather wood automatically. Factories turn wood into scrap. Each island has its own settlement level.</p>
+      <p class="hint">Walk close to a tree or rock and press <kbd>E</kbd> to collect.</p>
+    </div>
+
+    <div id="rightPanel" class="panel">
+      <h3>ISLAND JOURNEY</h3>
+      <div id="islandList"></div>
+      <p class="hint">Unlock islands in order, then travel between every island you've unlocked.</p>
+    </div>
+
+    <div id="message" role="status">Explore your island. Press E near a tree to chop it.</div>
+    <div id="viewControls">
+      <button id="viewBtn" type="button">Switch to third person</button>
+      <button id="qualityBtn" type="button">Graphics: High</button>
+    </div>
+    <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move&nbsp; · &nbsp;<kbd>E</kbd> Collect&nbsp; · &nbsp;Mouse: look around</div>
+    <div id="crosshair">＋</div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
