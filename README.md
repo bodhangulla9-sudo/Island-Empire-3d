@@ -1,5 +1,5 @@
 [README.txt](https://github.com/user-attachments/files/35925171/README.txt)
-ISLAND EMPIRE — 3D GAME VERSION 2
+ISLAND EMPIRE — 3D GAME 
 
 Includes:
 - 3D island exploration and resource collection
