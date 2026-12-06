@@ -55,7 +55,7 @@ const state = {
   settlements: Array(7).fill(1), productionClock: 0,
   trees: [], rocks: [], resources: [], keys: {},
   player: null, yaw: 0, pitch: .08, dragging: false, lastX: 0, lastY: 0,
-  firstPerson: true, quality: 'high
+  firstPerson: true, quality: 'high'
 };
 
 const islandGroup = new THREE.Group();
