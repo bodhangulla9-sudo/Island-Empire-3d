@@ -167,6 +167,9 @@ player.add(backpack);
 state.player = player;
 scene.add(player);
 
+// Hide the character model while using first-person view.
+player.visible = !state.firstPerson;
+
 // ------------------------------------
 // MESSAGES AND RESOURCES
 // ------------------------------------
@@ -781,14 +784,21 @@ document.querySelector('#settlementBtn').addEventListener('click', () => {
 
 document.querySelector('#viewBtn').addEventListener('click', () => {
   state.firstPerson = !state.firstPerson;
+
   player.visible = !state.firstPerson;
 
+  if (!state.firstPerson && document.pointerLockElement) {
+    document.exitPointerLock();
+  }
+
   document.querySelector('#viewBtn').textContent =
-    state.firstPerson ? 'Switch to third person' : 'Switch to first person';
+    state.firstPerson
+      ? 'Switch to third person'
+      : 'Switch to first person';
 
   showMessage(
     state.firstPerson
-      ? 'First-person view enabled.'
+      ? 'First-person view enabled. Click the game to look around.'
       : 'Third-person view enabled.'
   );
 });
@@ -872,20 +882,15 @@ window.addEventListener('keyup', event => {
 // MOUSE CAMERA CONTROLS
 // ------------------------------------
 
-renderer.domElement.addEventListener('pointerdown', event => {
-  state.dragging = true;
-  state.lastX = event.clientX;
-  state.lastY = event.clientY;
-
-  renderer.domElement.setPointerCapture(event.pointerId);
-});
-
-renderer.domElement.addEventListener('pointerup', () => {
+window.addEventListener('pointerup', () => {
   state.dragging = false;
 });
 
-renderer.domElement.addEventListener('pointercancel', () => {
-  state.dragging = false;
+// Release mouse when switching out of first person.
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement !== renderer.domElement) {
+    state.dragging = false;
+  }
 });
 
 // Zoom in and out in third-person view.
@@ -897,21 +902,6 @@ renderer.domElement.addEventListener('wheel', event => {
       18
     );
   }
-});
-
-renderer.domElement.addEventListener('pointermove', event => {
-  if (!state.dragging) return;
-
-  state.yaw -= (event.clientX - state.lastX) * 0.0035;
-
-  state.pitch = THREE.MathUtils.clamp(
-    state.pitch - (event.clientY - state.lastY) * 0.003,
-    -0.65,
-    0.85
-  );
-
-  state.lastX = event.clientX;
-  state.lastY = event.clientY;
 });
 
 // ------------------------------------
@@ -1003,9 +993,9 @@ function animate() {
   }
 
   // Camera position.
-  const eye = player.position.clone().add(
-    new THREE.Vector3(0, 1.72, 0)
-  );
+ const eye = player.position.clone().add(
+  new THREE.Vector3(0, 1.55, 0)
+   );
 
   const lookDirection = new THREE.Vector3(
     Math.sin(state.yaw) * Math.cos(state.pitch),
