@@ -55,7 +55,8 @@ const state = {
   settlements: Array(7).fill(1), productionClock: 0,
   trees: [], rocks: [], resources: [], keys: {},
   player: null, yaw: 0, pitch: .08, dragging: false, lastX: 0, lastY: 0,
-  firstPerson: true, quality: 'high'
+ firstPerson: true, quality: 'high',
+cameraDistance: 8
 };
 
 const islandGroup = new THREE.Group();
@@ -255,15 +256,25 @@ document.querySelector('#viewBtn').addEventListener('click', () => {
   document.querySelector('#viewBtn').textContent = state.firstPerson ? 'Switch to third person' : 'Switch to first person';
   showMessage(state.firstPerson ? 'First-person view enabled.' : 'Third-person view enabled.');
 });
-document.querySelector('#qualityBtn').addEventListener('click', () => {
-  state.quality = state.quality === 'high' ? 'performance' : 'high';
-  renderer.setPixelRatio(Math.min(devicePixelRatio, state.quality === 'high' ? 2 : 1.25));
-  sun.shadow.mapSize.set(state.quality === 'high' ? 3072 : 1024, state.quality === 'high' ? 3072 : 1024);
+  const settings = {
+    performance: { pixel: 1, shadows: 1024, exposure: 1.1 },
+    high: { pixel: 1.5, shadows: 2048, exposure: 1.22 },
+    ultra: { pixel: 2, shadows: 3072, exposure: 1.3 }
+  };
+
+  const selected = settings[state.quality];
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, selected.pixel));
+  sun.shadow.mapSize.set(selected.shadows, selected.shadows);
   sun.shadow.map?.dispose();
   sun.shadow.map = null;
   sun.shadow.needsUpdate = true;
-  document.querySelector('#qualityBtn').textContent = `Graphics: ${state.quality === 'high' ? 'High' : 'Performance'}`;
-  showMessage(state.quality === 'high' ? 'High graphics enabled.' : 'Performance graphics enabled for smoother play.');
+  renderer.toneMappingExposure = selected.exposure;
+
+  document.querySelector('#qualityBtn').textContent =
+    `Graphics: ${state.quality.toUpperCase()}`;
+
+  showMessage(`${state.quality.toUpperCase()} graphics enabled!`);
 });
 
 function nearestResource() {
@@ -303,6 +314,15 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => state.keys[e.key.toLowerCase()] = false);
 renderer.domElement.addEventListener('pointerdown', e => { state.dragging = true; state.lastX = e.clientX; state.lastY = e.clientY; renderer.domElement.setPointerCapture(e.pointerId); });
 renderer.domElement.addEventListener('pointerup', () => state.dragging = false);
+renderer.domElement.addEventListener('wheel', (e) => {
+  if (!state.firstPerson) {
+    state.cameraDistance = THREE.MathUtils.clamp(
+      state.cameraDistance - e.deltaY * 0.01,
+      3,
+      18
+    );
+  }
+});
 renderer.domElement.addEventListener('pointermove', e => {
   if (!state.dragging) return;
   state.yaw -= (e.clientX - state.lastX) * .0035;
@@ -365,7 +385,11 @@ function animate() {
     camera.lookAt(eye.clone().add(lookDirection));
   } else {
     const target = player.position.clone().add(new THREE.Vector3(0, 1.45, 0));
-    const offset = new THREE.Vector3(-Math.sin(state.yaw) * 8, 3.6 + state.pitch * 2, Math.cos(state.yaw) * 8);
+   const offset = new THREE.Vector3(
+  -Math.sin(state.yaw) * state.cameraDistance,
+  3.6 + state.pitch * 2,
+  Math.cos(state.yaw) * state.cameraDistance
+);
     camera.position.lerp(target.clone().add(offset), .14);
     camera.lookAt(target);
   }
