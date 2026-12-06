@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; font-family: Inter, system-ui, Arial, sans-serif; background: #9bd9e8; color: #f4f7f2; }
+#game { width: 100%; height: 100%; position: relative; }
+canvas { display: block; }
+#hud { position: absolute; z-index: 2; top: 16px; left: 18px; right: 18px; display: flex; align-items: flex-start; gap: 18px; pointer-events: none; }
+.brand { font-weight: 950; letter-spacing: 2px; font-size: 20px; text-shadow: 0 2px 8px #1238; white-space: nowrap; }
+.brand span { color: #ffe08a; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.stat { min-width: 76px; padding: 8px 12px; border: 1px solid #ffffff44; border-radius: 10px; background: #102a2acc; backdrop-filter: blur(8px); }
+.stat small { display: block; font-size: 9px; color: #b9d6d2; letter-spacing: 1px; }
+.stat b { display: block; font-size: 18px; margin-top: 2px; }
+.island-label { margin-left: auto; padding: 10px 14px; border-radius: 10px; background: #102a2acc; font-weight: 700; }
+.panel { position: absolute; z-index: 2; top: 92px; width: 218px; padding: 15px; border: 1px solid #ffffff40; border-radius: 13px; background: #102a2add; backdrop-filter: blur(9px); box-shadow: 0 8px 30px #102a2a33; }
+#leftPanel { left: 18px; }
+#rightPanel { right: 18px; max-height: calc(100% - 190px); overflow: auto; }
+.panel h3 { margin: 0 0 12px; font-size: 12px; letter-spacing: 1.5px; color: #ffe08a; }
+.panel p { margin: 8px 0; font-size: 13px; color: #d8e9e4; }
+.panel button { width: 100%; margin: 5px 0; padding: 9px 10px; border: 0; border-radius: 8px; background: #f2c66d; color: #25352d; font-weight: 800; cursor: pointer; text-align: left; }
+.panel button:hover { background: #ffdb8a; transform: translateY(-1px); }
+.panel button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.panel button.island-button { background: #d6eee5; font-size: 12px; }
+.panel button.island-button.locked { background: #637b75; color: #d7e2dd; }
+.hint { font-size: 11px !important; line-height: 1.45; color: #a9c5bd !important; }
+kbd { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #e7f2e9; color: #20382e; font-weight: 900; font-size: 11px; }
+#help { position: absolute; z-index: 2; bottom: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 9px 14px; border-radius: 9px; background: #102a2acc; font-size: 12px; }
+#message { position: absolute; z-index: 3; bottom: 58px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 9px; background: #102a2ae8; color: #fff4d5; font-size: 13px; text-align: center; max-width: min(90%, 520px); }
+#crosshair { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ffffffaa; font-size: 24px; pointer-events: none; }
+@media (max-width: 760px) {
+  #hud { flex-wrap: wrap; gap: 8px; }
+  .brand { font-size: 16px; }
+  .stats { order: 3; width: 100%; }
+  .stat { min-width: 62px; padding: 6px 8px; }
+  .stat b { font-size: 15px; }
+  .island-label { font-size: 11px; padding: 8px; }
+  .panel { top: auto; bottom: 105px; width: 44%; padding: 10px; }
+  #leftPanel { left: 8px; }
+  #rightPanel { right: 8px; max-height: 40%; }
+  .panel button { font-size: 10px; padding: 7px; }
+  #help { bottom: 10px; font-size: 10px; }
+  #message { bottom: 47px; }
+}
+.panel hr { border: 0; border-top: 1px solid #ffffff30; margin: 12px 0; }
+#leftPanel { max-height: calc(100% - 120px); overflow-y: auto; }
