@@ -113,7 +113,8 @@ const state = {
 
   firstPerson: true,
   quality: 'high',
-  cameraDistance: 8
+  cameraDistance: 8,
+  speed: 5
 };
 
 // ------------------------------------
@@ -526,7 +527,6 @@ function buildIsland(index) {
 
   showMessage(`Welcome to ${data.name}! Explore and collect resources.`);
 }
-
 // ------------------------------------
 // ISLAND BUTTONS AND TRAVEL
 // ------------------------------------
@@ -859,13 +859,16 @@ document.querySelector('#qualityBtn').addEventListener('click', () => {
 
 // Apply the starting graphics setting.
 applyGraphics();
-
 // ------------------------------------
-// KEYBOARD CONTROLS
+// MINECRAFT-STYLE KEYBOARD CONTROLS
 // ------------------------------------
 
 window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
+
+  if (['w', 'a', 's', 'd', ' '].includes(key)) {
+    event.preventDefault();
+  }
 
   state.keys[key] = true;
 
@@ -878,15 +881,35 @@ window.addEventListener('keyup', event => {
   state.keys[event.key.toLowerCase()] = false;
 });
 
-// ------------------------------------
-// MOUSE CAMERA CONTROLS
-// ------------------------------------
-
-window.addEventListener('pointerup', () => {
-  state.dragging = false;
+window.addEventListener('blur', () => {
+  state.keys = {};
 });
 
-// Release mouse when switching out of first person.
+// ------------------------------------
+// MINECRAFT-STYLE MOUSE LOOK
+// ------------------------------------
+
+// Click the 3D game to hide and lock the mouse cursor.
+renderer.domElement.addEventListener('click', () => {
+  if (state.firstPerson && document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock();
+  }
+});
+
+// Mouse movement turns the camera while the cursor is locked.
+document.addEventListener('mousemove', event => {
+  if (document.pointerLockElement === renderer.domElement && state.firstPerson) {
+    state.yaw += event.movementX * 0.0025;
+
+    state.pitch = THREE.MathUtils.clamp(
+      state.pitch - event.movementY * 0.0025,
+      -1.45,
+      1.45
+    );
+  }
+});
+
+// Release the mouse when switching out of first-person view.
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement !== renderer.domElement) {
     state.dragging = false;
@@ -897,7 +920,7 @@ document.addEventListener('pointerlockchange', () => {
 renderer.domElement.addEventListener('wheel', event => {
   if (!state.firstPerson) {
     state.cameraDistance = THREE.MathUtils.clamp(
-      state.cameraDistance - event.deltaY * 0.01,
+      state.cameraDistance + event.deltaY * 0.01,
       3,
       18
     );
@@ -951,24 +974,36 @@ function animate() {
     updateUI();
   }
 
-  // Player movement.
- const direction = new THREE.Vector3();
-
-if (state.keys['w']) direction.z -= 1;
-if (state.keys['s']) direction.z += 1;
-if (state.keys['a']) direction.x -= 1;
-if (state.keys['d']) direction.x += 1;
-
-if (direction.length() > 0) {
-  direction.normalize();
-  direction.applyAxisAngle(
-    new THREE.Vector3(0, 1, 0),
-    state.yaw
+  // Minecraft-style movement relative to the direction the camera faces.
+  const forward = new THREE.Vector3(
+    Math.sin(state.yaw),
+    0,
+    -Math.cos(state.yaw)
   );
 
-  player.position.x += direction.x * state.speed;
-  player.position.z += direction.z * state.speed;
-}
+  const right = new THREE.Vector3(
+    Math.cos(state.yaw),
+    0,
+    Math.sin(state.yaw)
+  );
+
+  const direction = new THREE.Vector3();
+
+  if (state.keys['w']) direction.add(forward);
+  if (state.keys['s']) direction.sub(forward);
+  if (state.keys['d']) direction.add(right);
+  if (state.keys['a']) direction.sub(right);
+
+  if (direction.lengthSq() > 0) {
+    direction.normalize();
+    player.position.addScaledVector(direction, state.speed * dt);
+  }
+
+  // Turn the visible character to face the same direction as the camera.
+  if (!state.firstPerson) {
+    player.rotation.y = -state.yaw;
+  }
+
   // Keep player on the island.
   const radius = Math.hypot(player.position.x, player.position.z);
 
@@ -993,9 +1028,9 @@ if (direction.length() > 0) {
   }
 
   // Camera position.
- const eye = player.position.clone().add(
-  new THREE.Vector3(0, 1.55, 0)
-   );
+  const eye = player.position.clone().add(
+    new THREE.Vector3(0, 1.55, 0)
+  );
 
   const lookDirection = new THREE.Vector3(
     Math.sin(state.yaw) * Math.cos(state.pitch),
@@ -1043,4 +1078,3 @@ window.addEventListener('resize', () => {
 
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
-
