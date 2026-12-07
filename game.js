@@ -952,23 +952,23 @@ function animate() {
   }
 
   // Player movement.
-  const direction = new THREE.Vector3();
+ const direction = new THREE.Vector3();
 
-  if (state.keys.w) direction.z -= 1;
-  if (state.keys.s) direction.z += 1;
-  if (state.keys.a) direction.x -= 1;
-  if (state.keys.d) direction.x += 1;
+if (state.keys['w']) direction.z -= 1;
+if (state.keys['s']) direction.z += 1;
+if (state.keys['a']) direction.x -= 1;
+if (state.keys['d']) direction.x += 1;
 
-  if (direction.lengthSq() > 0) {
-    direction.normalize();
-    direction.applyAxisAngle(new THREE.Vector3(0, 1, 0), state.yaw);
+if (direction.length() > 0) {
+  direction.normalize();
+  direction.applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    state.yaw
+  );
 
-    const speed = 5 + (state.machine - 1) * 0.35;
-
-    player.position.addScaledVector(direction, speed * dt);
-    player.rotation.y = Math.atan2(direction.x, direction.z);
-  }
-
+  player.position.x += direction.x * state.speed;
+  player.position.z += direction.z * state.speed;
+}
   // Keep player on the island.
   const radius = Math.hypot(player.position.x, player.position.z);
 
